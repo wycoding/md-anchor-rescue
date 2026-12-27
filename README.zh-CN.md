@@ -12,11 +12,13 @@
 
 README 还能打开，读者收藏的 `README.md#installation` 却找不到安装步骤了。你把这一节移到了另一份指南里，还改了标题。
 
-**30 秒试用。** 在源码根目录用 Node.js 24.12 以上版本运行下面的命令。无需安装依赖或构建，全程离线。
+**用 npx 直接试用。** 准备好 Node.js 24.12 以上版本和 npm，在自己的项目根目录运行下面的命令，即可检查相对链接，无需全局安装。
 
 ```sh
-npm run demo
+npx md-anchor-rescue@latest check .
 ```
+
+经常使用可以[通过 npm 安装](#通过-npm-安装)。想复现下方的书签修复示例，在本仓库源码根目录运行 `npm run demo` 即可。示例自带可执行文件，无需构建，全程离线。
 
 ![在本地报告中核对 Installation 移到 Getting started 的证据，预览并下载补丁](assets/demo.gif)
 
@@ -46,9 +48,27 @@ npm run demo
 
 普通链接检查能发现现有文件中写错的链接。对比新旧版本还能找出仓内没人引用、读者却可能收藏过的旧入口。两个同名标题调换顺序后，旧链接甚至仍能打开，却可能指向另一段内容。这类情况也会提示复核。
 
+## 通过 npm 安装
+
+全局安装 [md-anchor-rescue](https://www.npmjs.com/package/md-anchor-rescue) 后，可以在任意目录直接调用命令。
+
+```sh
+npm install -g md-anchor-rescue
+md-anchor-rescue check .
+```
+
+团队项目可以把它装为开发依赖。运行时省略 `@latest`，让 npx 使用项目已安装的版本。
+
+```sh
+npm install --save-dev md-anchor-rescue
+npx md-anchor-rescue check .
+```
+
+安装或查询 `@latest` 时可能需要联网。CLI 检查本地文件和 Git 历史时全程离线。
+
 ## 选哪个命令？
 
-在源码目录使用 `node dist/cli.mjs`。以下三个命令都可以加 `--json` 获取结构化结果。
+以下三个命令都可以加 `--json` 获取结构化结果。
 
 | 命令 | 读取范围 | 结果 |
 | --- | --- | --- |
@@ -56,13 +76,20 @@ npm run demo
 | `diff 新目录 --before 旧目录` | 两个目录，也可用 `diff 仓库 --base 旧提交 --head 新提交` | 新版链接问题、旧入口变动、候选位置和依据 |
 | `fix 新目录 --before 旧目录 --preview` | 与 diff 相同 | 为安全且高置信的匹配预览统一补丁 |
 
+在至少有两次提交的 Git 仓库根目录运行以下命令，对比最近两次提交并预览修复补丁。`--head` 默认为 `HEAD`。工具只读已有 Git 对象，不切分支，也不把未提交的改动算进历史比较。
+
+```sh
+npx md-anchor-rescue@latest diff . --base HEAD~1
+npx md-anchor-rescue@latest fix . --base HEAD~1 --preview
+```
+
+下面的目录示例使用本仓库自带的 CLI 和样例文件，请在源码根目录运行。
+
 ```sh
 node dist/cli.mjs check examples/bookmark/after
 node dist/cli.mjs diff examples/bookmark/after --before examples/bookmark/before
 node dist/cli.mjs fix examples/bookmark/after --before examples/bookmark/before --preview
 ```
-
-本地 Git 工作树有两次提交时，在根目录运行 `node dist/cli.mjs diff . --base HEAD~1 --head HEAD`。fix 也接受同样的版本参数。`--head` 默认值为 `HEAD`。工具只读已有 Git 对象，不切分支，也不把工作树的未提交内容算进历史比较。
 
 **退出码** · `0` 表示检查通过或预览、导出处理完成 · `1` 表示 check 或 diff 有发现 · `2` 表示参数或读写失败。diff 返回 1 仍会写出报告。预览为空也可能是所有建议都需要人工复核。
 
@@ -106,7 +133,7 @@ git -C "$out/copy" apply --reverse "$out/fix.patch"
 
 ## Node.js API
 
-ESM 入口附带 TypeScript 类型声明。把下面的代码放在项目根目录的模块中运行，包名会解析到本地构建。
+在应用中运行 `npm install md-anchor-rescue`，即可使用附带 TypeScript 类型声明的 ESM API。下面的示例使用本仓库的样例目录，在其他项目里运行时请换成自己的路径。
 
 ```js
 import { local, check, compare, preview } from 'md-anchor-rescue/core'

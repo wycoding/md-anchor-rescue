@@ -12,11 +12,13 @@
 
 Your README still opens. A reader's bookmark to `README.md#installation` just stopped working because you moved the instructions into a setup guide.
 
-**Try it in 30 seconds.** From the source root with Node.js 24.12+, run the bundled CLI offline. No install or build needed.
+**Try it with npx.** With Node.js 24.12+ and npm, run this from your project root to check relative links without a global install.
 
 ```sh
-npm run demo
+npx md-anchor-rescue@latest check .
 ```
+
+[Install with npm](#install-with-npm) for regular use. To see the bookmark repair below, run `npm run demo` from the root of this repository. The bundled demo runs offline without a build.
 
 ![Review Installation moving to Getting started, open the patch and download it](assets/demo.gif)
 
@@ -46,9 +48,27 @@ On GitHub, the old bookmark lands on the new link. **Readers click once more** t
 
 A link checker can catch broken links in today's files. Comparing versions also finds vanished headings nobody links to inside the project, including bookmarks in other people's notes. Reordering two identical headings can leave the fragment valid but pointing to the wrong text. Those cases are flagged for review.
 
+## Install with npm
+
+Install [md-anchor-rescue](https://www.npmjs.com/package/md-anchor-rescue) globally to use the CLI from any directory.
+
+```sh
+npm install -g md-anchor-rescue
+md-anchor-rescue check .
+```
+
+For a shared project, install it as a development dependency. Omit `@latest` so npx runs the project's installed version.
+
+```sh
+npm install --save-dev md-anchor-rescue
+npx md-anchor-rescue check .
+```
+
+Installing or resolving `@latest` may require network access. The CLI itself checks files and Git history offline.
+
 ## Pick a command
 
-Use `node dist/cli.mjs` from the source tree. Add `--json` to any of the three commands for structured results.
+Add `--json` to any of the three commands for structured results.
 
 | Command | What it reads | What you get |
 | --- | --- | --- |
@@ -56,13 +76,20 @@ Use `node dist/cli.mjs` from the source tree. Add `--json` to any of the three c
 | `diff NEW --before OLD` | Two directories, or use `diff REPO --base REF --head REF` | Current link issues and historical changes, with ranked destinations and evidence |
 | `fix NEW --before OLD --preview` | The same snapshots as diff | A unified diff for safe, high-confidence matches |
 
+From a Git working-tree root with at least two commits, compare the last two revisions and preview a repair. The head defaults to `HEAD`. These commands read Git objects without switching branches or using uncommitted edits.
+
+```sh
+npx md-anchor-rescue@latest diff . --base HEAD~1
+npx md-anchor-rescue@latest fix . --base HEAD~1 --preview
+```
+
+The directory examples below use this repository's bundled CLI and sample files. Run them from the source root.
+
 ```sh
 node dist/cli.mjs check examples/bookmark/after
 node dist/cli.mjs diff examples/bookmark/after --before examples/bookmark/before
 node dist/cli.mjs fix examples/bookmark/after --before examples/bookmark/before --preview
 ```
-
-For a Git comparison, run `node dist/cli.mjs diff . --base HEAD~1 --head HEAD` at a working-tree root with both commits available. The same revision options work with `fix`. The default head is `HEAD`. These commands read Git objects without switching branches or using uncommitted edits.
 
 **Exit codes** · `0` clean check or completed preview/export · `1` findings from check or diff · `2` invalid input or I/O failure. A diff with findings still writes its report. An empty preview can mean all matches require review.
 
@@ -106,7 +133,7 @@ The default `fail-on: never` reports counts and up to 100 findings. Use `changes
 
 ## Node.js API
 
-The ESM entry point includes TypeScript declarations. Run this example in a module at the project root. The package name resolves to the local build.
+Run `npm install md-anchor-rescue` to use the ESM API in your application. It includes TypeScript declarations. This example uses the sample directories in this repository. Replace them with your own paths when running it elsewhere.
 
 ```js
 import { local, check, compare, preview } from 'md-anchor-rescue/core'
