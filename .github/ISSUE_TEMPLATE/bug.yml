@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a missed bookmark, an incorrect match or a problem running the tool.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Use a tiny synthetic example. Remove personal paths, tokens and sensitive document text from all output.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include OS, tool version, Node version and Git version if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce this?
+      description: Include the command, relative file names and the smallest relevant Markdown before and after the change.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: For a moved heading, include the intended destination.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the exit code and redacted output. Avoid attaching a full HTML report.
+    validations:
+      required: true

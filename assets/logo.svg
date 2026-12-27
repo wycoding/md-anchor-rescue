@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">md-anchor-rescue</title>
+  <rect x="3" y="3" width="122" height="122" rx="30" fill="#105743" stroke="#96d5ba" stroke-width="3"/>
+  <g fill="none" stroke="#f8fff5" stroke-width="10" stroke-linecap="round">
+    <path d="M49 29 37 96M80 29 70 80M29 48H96M24 75H80"/>
+  </g>
+  <path d="M70 75v5a15 15 0 0 0 30 0v-5" stroke="#ffd071" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M85 76 98 61q2-2 4 0l13 15q2 3-2 3H87q-4 0-2-3" fill="#ffd071"/>
+</svg>

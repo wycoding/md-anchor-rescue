@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement to Markdown checks, review or patch generation.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow and where you get stuck. Use invented names and remove sensitive details.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What would a good result look like?
+      description: Show a small Markdown example and the expected behavior. Include a case that should stay unchanged.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?
+      description: Mention any workaround or trade-off worth considering.

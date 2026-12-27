@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review moved sections</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f0;color:#1e3330;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:38px 4%}
+header,nav,.actions,.bar,.title,.summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font:600 clamp(30px,4vw,44px)/1.15 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:22px;line-height:1.4}h3{font-size:14px;color:#556763;margin-bottom:4px}
+small{color:#4c635b;font:600 12px/2.1 system-ui;letter-spacing:.12em}
+p{color:#50605c;margin:8px 0}
+button,select,input{font:inherit;border-radius:7px;color:inherit;border:1px solid #bbc9c4;background:#fff;padding:8px 12px;max-width:100%;min-height:41px}
+button,summary,select{cursor:pointer}
+button:hover{border-color:#00785d}button:disabled{cursor:default;opacity:.48}
+button.primary{background:#125944;color:white;border-color:#125944}
+input{min-width:150px;flex:1}#state{min-width:130px}
+.summary{gap:28px;margin:20px 0;border-block:1px solid #d4dcd6;padding:13px 0}
+.summary span{font-weight:500;color:#51615c}
+.summary strong{font-size:22px;margin-right:7px;color:#175344;vertical-align:middle}
+nav{margin:10px 0 14px;color:#50605c}
+nav span{flex:1}
+article{background:white;border:1px solid #d8ded9;box-shadow:0 3px 6px #14231805;padding:24px;border-radius:14px;margin:0 0 14px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0 8px}
+pre{font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f6f3;padding:14px;border-radius:7px;max-height:340px;overflow:auto;margin:8px 0}
+.path{font:13px/1.6 ui-monospace,monospace;color:#23473f}
+b{display:inline-block;border-radius:5px;padding:3px 8px;font-size:13px;background:#dcefe4;color:#155641}
+b.review,b.unmatched{background:#fff0d2;color:#834817}
+details{margin:12px 0;overflow-wrap:anywhere}summary{font-weight:600}
+.patch{background:#14352f;color:#f4fff5}
+.actions{border-top:1px solid #e0e5e1;padding-top:15px;margin-top:16px}
+.actions select{margin-right:auto;background:#f6faf7}
+label{display:block;font-size:14px;font-weight:500;margin-top:12px}label select{display:block;margin-top:4px}
+#status{min-height:1em}.notes{font-size:14px;color:#715524}
+@media(max-width:650px){
+ main{padding:20px 13px}.grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ article{padding:14px}.summary{gap:10px 16px;margin:14px 0}.summary strong{font-size:18px}
+ .actions button,.bar select{flex:1}.bar input{flex-basis:100%}h2{font-size:18px}
+ .actions select{width:100%}nav{font-size:14px}nav button{padding:6px 9px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>MARKDOWN / LOCAL COMPARISON</small><h1>Review moved sections</h1></div><button id="save">Export decisions</button></header>
+<p id="revision"></p>
+<p>Choose one destination per bookmark. Cross-page visitors need one more click. Downloads do not edit documents.</p>
+<div class="summary" id="summary"></div>
+<details id="problems" hidden><summary>Current link and anchor issues</summary><pre id="issues"></pre></details>
+<div class="bar">
+<input type="search" id="search" aria-label="Search" placeholder="Search titles, files or text">
+<select id="confidence" aria-label="Confidence"><option value="">All confidence</option><option value="high">High</option><option value="review">Review</option><option value="unmatched">Unmatched</option></select>
+<select id="state" aria-label="Decision"><option value="">All decisions</option><option>pending</option><option>approve</option><option>skip</option></select>
+</div>
+<nav><span id="count"></span><button id="prev">Previous</button><button id="next">Next</button></nav>
+<section id="list"></section><p id="status" role="status"></p>
+</main>
+<script id="data" type="application/json">REPORT_DATA</script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const {rows,issues,base,head}=JSON.parse($('data').textContent)
+function el(parent,tag,text,cls=''){
+ const node=document.createElement(tag)
+ if(text!==undefined) node.textContent=text
+ node.className=cls
+ parent.append(node)
+ return node
+}
+const loc=at=>at.file+'#'+at.id+' · L'+at.line
+const marks=new Map(),choices=new Map()
+const chosen=r=>r.options[choices.get(r)||0]
+const state=r=>marks.get(r)||'pending'
+let start=0
+$('revision').textContent=base&&head ? base.slice(0,12)+' → '+head.slice(0,12) : 'Two local directories'
+for(const [n,name] of [[rows.length,'changes'],[rows.filter(r=>r.confidence==='high').length,'high confidence'],[rows.filter(r=>r.confidence==='review').length,'review'],[rows.filter(r=>r.confidence==='unmatched').length,'unmatched'],[issues.length,'link issues']]){
+ const box=el($('summary'),'span')
+ el(box,'strong',n)
+ box.append(name)
+}
+if(issues.length){
+ $('problems').hidden=false
+ $('issues').textContent=issues.map(x=>x.file+':'+x.line+' · '+x.issue+' · '+x.href).join('\n')
+}
+function decision(r){
+ const o=chosen(r)
+ return {version:1,decision:state(r),key:o?.key,old:r.old,target:o?.target}
+}
+function download(name,data){
+ const a=document.createElement('a')
+ const url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}))
+ a.href=url
+ a.download=name
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),5000)
+ $('status').textContent='Prepared '+name
+}
+$('save').onclick=()=>download('decisions.json',JSON.stringify(rows.map(decision),null,2))
+function cardFor(r){
+ const o=chosen(r)
+ const card=el($('list'),'article')
+ const title=el(card,'div',undefined,'title')
+ el(title,'h2',r.old.title+' → '+(o?.target.title||'No match'))
+ el(title,'b',({high:'High confidence',review:'Review needed',unmatched:'Unmatched'})[r.confidence],r.confidence)
+ el(title,'b',({missing:'Old anchor missing','deleted-file':'File removed',suspicious:'Check destination',collision:'Duplicate anchor'})[r.issue],'review')
+ if(r.notes.length)el(card,'p',r.notes.join(' · '),'notes')
+ if(r.options.length>1){
+   const label=el(card,'label','Destination to review')
+   const select=el(label,'select')
+   r.options.forEach((x,i)=>{
+     const opt=el(select,'option',(i+1)+' · '+loc(x.target))
+     opt.value=i
+     opt.selected=x===o
+   })
+   select.onchange=()=>{choices.set(r,+select.value);marks.delete(r);render()}
+ }
+ const grid=el(card,'div',undefined,'grid')
+ for(const [name,x,text] of [['Before',r.old,r.before],['Destination',o?.target,o?.after]]){
+   if(!x)continue
+   const box=el(grid,'div')
+   el(box,'h3',name)
+   el(box,'div',loc(x),'path')
+   el(box,'pre',text)
+ }
+ if(o)el(card,'p',o.reasons.join(' · '))
+ if(o?.patch){
+   const d=el(card,'details')
+   el(d,'summary','Preview patch')
+   el(d,'pre',o.patch,'patch')
+ }else el(card,'p','Manual investigation required. No patch available.')
+ const bar=el(card,'div',undefined,'actions')
+ const select=el(bar,'select')
+ select.setAttribute('aria-label','Decision for '+r.old.id)
+ for(const v of ['pending','approve','skip']){
+   const opt=el(select,'option',v)
+   opt.value=v
+   opt.disabled=v==='approve'&&!o?.patch
+   opt.selected=v===state(r)
+ }
+ select.onchange=()=>{
+   if(select.value==='pending')marks.delete(r)
+   else marks.set(r,select.value)
+   render()
+ }
+ if(o?.patch)for(const [label,suffix,content] of [
+   ['Selection','selection.json',()=>JSON.stringify(decision(r),null,2)],
+   ['Patch','fix.patch',()=>o.patch]
+ ]){
+   const btn=el(bar,'button',label,label==='Patch'?'primary':'')
+   btn.disabled=state(r)!=='approve'
+   btn.onclick=()=>download(o.key.slice(0,10)+'-'+suffix,content())
+ }
+}
+function render(){
+ const q=$('search').value.toLowerCase(),level=$('confidence').value,mark=$('state').value
+ const results=rows.filter(r=>(!level||level===r.confidence)&&(!mark||mark===state(r))&&
+   (!q||JSON.stringify([r.old,r.before,r.options.map(o=>[o.target,o.after])]).toLowerCase().includes(q)))
+ if(start>=results.length)start=0
+ $('count').textContent=results.length?(start+1)+'–'+Math.min(results.length,start+8)+' of '+results.length+' · '+marks.size+' marked':'No matching sections'
+ $('prev').disabled=start===0
+ $('next').disabled=start+8>=results.length
+ $('list').replaceChildren()
+ results.slice(start,start+8).forEach(cardFor)
+}
+for(const id of ['confidence','search','state'])$(id).oninput=()=>{start=0;render()}
+$('next').onclick=()=>{start+=8;render()}
+$('prev').onclick=()=>{start-=8;render()}
+render()
+</script>
+</body>
+</html>

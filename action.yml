@@ -1,0 +1,16 @@
+name: Markdown anchor review
+description: Compare two local Git commits for missing Markdown anchors and broken relative links
+inputs:
+  base:
+    description: Full base commit SHA already present in this checkout
+    required: true
+  head:
+    description: Full head commit SHA already present in this checkout
+    required: true
+  fail-on:
+    description: 'never (report only), changes (history findings), any (also current link problems)'
+    required: false
+    default: never
+runs:
+  using: node24
+  main: dist/action.cjs

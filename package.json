@@ -1,0 +1,55 @@
+{
+  "name": "md-anchor-rescue",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "md-anchor-rescue": "dist/cli.mjs"
+  },
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.ts",
+    "demo": "node dist/cli.mjs fix examples/bookmark/after --before examples/bookmark/before --preview",
+    "test:browser": "node scripts/browser.mjs",
+    "build:core": "node scripts/core.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "diff": "8.0.3",
+    "esbuild": "0.25.12",
+    "github-slugger": "2.0.0",
+    "htmlparser2": "12.0.0",
+    "markdown-it": "15.2.2",
+    "playwright-core": "1.51.1",
+    "typescript": "5.9.3",
+    "yaml": "2.8.3"
+  },
+  "description": "Offline checks, bookmark recovery and reviewable Markdown patches for local projects",
+  "license": "MIT",
+  "files": [
+    "dist/cli.mjs",
+    "dist/review.html",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "THIRD_PARTY_NOTICES.md",
+    "examples",
+    "action.yml",
+    "dist/action.cjs",
+    "dist/core.mjs",
+    "dist/types",
+    "assets/logo.svg",
+    "assets/demo.gif",
+    ".github/workflows/ci.yml"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/types/core.d.ts",
+      "import": "./dist/core.mjs"
+    }
+  }
+}
